@@ -1,3 +1,9 @@
+import time
+
+from selenium.webdriver.common.by import By
+from selenium.webdriver.common.keys import Keys
+
+import paths
 from base import GartentechnikScraper
 
 class KeywordInserter(GartentechnikScraper):

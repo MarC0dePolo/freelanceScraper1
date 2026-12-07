@@ -1,21 +1,76 @@
 # freelanceScraper1
 
-This was my first paid job. It is a Crawler to automate basic Search Engine Optimization on a WordPress admin Page.
-Because there were 800 products it would have been a pain for my Customer to Optmize it by Hand.
+A Selenium bot that picks SEO focus keywords for WooCommerce products.
 
-The Main goal here was, for each product, to find the "Keyword" of the product with the highest score.
+This was my first paid freelance job. The client had around 800 products in WordPress. Optimizing each one by hand would have been painful.
 
-I.e The Product "STIHL elektrischer Rasenmäher"
-the word elektrischer would probably have the highest score when choosen as a keyword. Keywords will be highlighted by the Search Engine.
+## What it does
 
-The try_keywords() method in crawler.py tries every possible keyword that a product name could be.
+For every product, the bot:
 
-"STIHL elektrischer Rasenmäher" would test:
-- STIHL elektrischer Rasenmäher
-- STIHL elektrischer
-- elektrischer Rasenmäher
-- STIHL
-- elektrischer
-- Rasenmäher
+1. Opens the product in the WordPress admin.
+2. Reads the product name.
+3. Types each keyword candidate into Rank Math.
+4. Reads the SEO score for each candidate.
+5. Saves the product with the best scoring keyword.
+6. Removes the product link from the to-do list.
 
-For each try it stores the score and saves the keyword with the highest score.
+Step 6 means an interrupted run can be restarted. Finished products are not processed again.
+
+## Keyword candidates
+
+Every run of neighbouring words in the product name is tested. Longer phrases go first.
+
+For `STIHL elektrischer Rasenmäher`:
+
+```
+STIHL elektrischer Rasenmäher
+STIHL elektrischer
+elektrischer Rasenmäher
+STIHL
+elektrischer
+Rasenmäher
+```
+
+A name with `n` words gives `n * (n + 1) / 2` candidates. A new keyword only wins if it beats the current score.
+
+## Project layout
+
+| File | Purpose |
+| --- | --- |
+| `base.py` | Starts Firefox and logs into WordPress |
+| `get_produkt_links.py` | Collects product edit links into `all_links.txt` |
+| `crawler.py` | Tests keywords and saves the best one |
+| `paths.py` | URLs, XPaths and CSS selectors |
+
+## Setup
+
+You need Python 3, Firefox, and a WordPress shop using WooCommerce and Rank Math.
+
+```bash
+pip install selenium
+```
+
+Create a `credentials.py` next to the scripts. Never commit it.
+
+```python
+email = "you@example.com"
+pw = "your-password"
+```
+
+## Usage
+
+```bash
+python get_produkt_links.py   # build all_links.txt
+python crawler.py             # optimize every product in it
+```
+
+## Limitations
+
+This is a one-off script, built for a single shop.
+
+- It was written against the shop as it looked back then. Newer WordPress or Rank Math versions may need new selectors.
+- URLs and selectors are hardcoded. Another shop needs changes in `paths.py` and `get_produkt_links.py`.
+- The link collector reads exactly six result pages.
+- Waits are fixed `sleep` calls. Some retry loops never give up.
+- The bot changes live products. Back up the shop first.

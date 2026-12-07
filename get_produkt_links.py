@@ -1,7 +1,11 @@
-import paths
-from crawler import *
+import time
 
-class GetProduktLinks(GartentechnikScraper):
+from selenium.webdriver.common.by import By
+
+import paths
+from crawler import KeywordInserter
+
+class GetProduktLinks(KeywordInserter):
     def __init__(self):
         super().__init__()
     
